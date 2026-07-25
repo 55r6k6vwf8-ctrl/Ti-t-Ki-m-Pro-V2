@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tiết Kiệm Master Pro V2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-20 selection:bg-emerald-500 selection:text-slate-950">
+
+  <header class="bg-slate-900/85 backdrop-blur-md border-b border-slate-800/80 p-4 sticky top-0 z-20 shadow-xl">
+    <div class="max-w-md mx-auto flex justify-between items-center">
+      <div>
+        <h1 class="text-lg font-black text-emerald-400 flex items-center gap-2">
+          <i class="fa-solid fa-vault"></i> Tiết Kiệm Master V2
+        </h1>
+        <p class="text-[11px] text-slate-400">Tích lũy thông minh - Nhắc lịch tự động</p>
+      </div>
+      <button onclick="openModal('createModal')" class="bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition transform active:scale-95">
+        <i class="fa-solid fa-plus text-xs"></i> Thêm mục tiêu
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto p-4 space-y-4">
+
+    <div class="bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 rounded-3xl p-5 shadow-2xl space-y-4 border border-emerald-500/30 relative overflow-hidden">
+      <div class="absolute -right-10 -bottom-10 text-white/5 text-9xl pointer-events-none">
+        <i class="fa-solid fa-piggy-bank"></i>
+      </div>
+      
+      <div class="flex justify-between items-start relative z-10">
+        <div>
+          <p class="text-emerald-200 text-xs font-semibold uppercase tracking-wider">Tổng tích lũy thực tế</p>
+          <h2 id="totalAllSaved" class="text-3xl font-black text-white mt-1 tracking-tight">0 ₫</h2>
+        </div>
+        <div class="bg-black/30 backdrop-blur-md border border-emerald-400/30 px-3 py-1.5 rounded-2xl text-center">
+          <span id="overallPercent" class="text-xs font-bold text-emerald-300">0%</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 pt-3 border-t border-emerald-500/30 text-center text-xs relative z-10">
+        <div class="bg-black/20 backdrop-blur-sm p-2 rounded-xl border border-white/5">
+          <p class="text-emerald-200/70 text-[10px]">Mục tiêu</p>
+          <p id="statTotalGoals" class="font-bold text-sm text-white">0</p>
+        </div>
+        <div class="bg-black/20 backdrop-blur-sm p-2 rounded-xl border border-white/5">
+          <p class="text-emerald-200/70 text-[10px]">Hoàn thành</p>
+          <p id="statCompletedGoals" class="font-bold text-sm text-amber-300">0</p>
+        </div>
+        <div class="bg-black/20 backdrop-blur-sm p-2 rounded-xl border border-white/5">
+          <p class="text-emerald-200/70 text-[10px]">Tổng quỹ</p>
+          <p id="statTotalTarget" class="font-bold text-xs text-white truncate">0 ₫</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex gap-2 overflow-x-auto pb-1 text-xs">
+      <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold whitespace-nowrap transition shadow">Tất cả</button>
+      <button onclick="setFilter('active')" id="filter-active" class="filter-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 whitespace-nowrap transition">Đang tiến hành</button>
+      <button onclick="setFilter('completed')" id="filter-completed" class="filter-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 whitespace-nowrap transition">Đã hoàn thành</button>
+    </div>
+
+    <div id="goalsContainer" class="space-y-3">
+      </div>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2 shadow-lg">
+      <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+        <i class="fa-solid fa-database text-emerald-400"></i> Quản lý dữ liệu app
+      </h3>
+      <div class="flex gap-2">
+        <button onclick="exportData()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs py-2.5 rounded-xl border border-slate-700 font-medium transition">
+          <i class="fa-solid fa-download mr-1 text-emerald-400"></i> Sao lưu
+        </button>
+        <button onclick="document.getElementById('importFile').click()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs py-2.5 rounded-xl border border-slate-700 font-medium transition">
+          <i class="fa-solid fa-upload mr-1 text-amber-400"></i> Khôi phục
+        </button>
+        <input type="file" id="importFile" class="hidden" onchange="importData(event)" accept=".json">
+      </div>
+    </div>
+
+  </main>
+
+  <div id="createModal" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
+          <i class="fa-solid fa-bullseye text-emerald-400"></i> Tạo Mục Tiêu Mới
+        </h3>
+        <button onclick="closeModal('createModal')" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Tên mục tiêu</label>
+          <input id="inputName" type="text" placeholder="VD: Mua điện thoại, Mua xe..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 outline-none focus:border-emerald-500 text-slate-100 transition">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Số tiền (VNĐ)</label>
+            <input id="inputTarget" type="number" placeholder="3000000" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 outline-none focus:border-emerald-500 text-slate-100 transition">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Thời hạn (Tháng)</label>
+            <input id="inputMonths" type="number" placeholder="6" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 outline-none focus:border-emerald-500 text-slate-100 transition">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Hẹn lịch nhắc nạp tiền</label>
+          <select id="inputReminder" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 outline-none focus:border-emerald-500 text-slate-100 transition">
+            <option value="daily">🔔 Nhắc hàng ngày</option>
+            <option value="weekly" selected>📅 Nhắc hàng tuần (Khuyên dùng)</option>
+            <option value="monthly">🗓️ Nhắc hàng tháng</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Biểu tượng</label>
+          <select id="inputIcon" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 outline-none focus:border-emerald-500 text-slate-100 transition">
+            <option value="fa-bag-shopping">🛍️ Mua sắm quần áo / đồ đạc</option>
+            <option value="fa-mobile-screen-button">📱 Điện thoại / Đồ công nghệ</option>
+            <option value="fa-plane">✈️ Du lịch / Trải nghiệm</option>
+            <option value="fa-motorcycle">🏍️ Xe cộ / Phương tiện</option>
+            <option value="fa-graduation-cap">🎓 Học tập / Khóa học</option>
+            <option value="fa-shield-heart">🛡️ Quỹ khẩn cấp</option>
+            <option value="fa-piggy-bank">🐷 Tiết kiệm chung</option>
+          </select>
+        </div>
+      </div>
+
+      <button onclick="createGoal()" class="w-full bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 font-bold text-slate-950 py-3 rounded-xl transition shadow-lg shadow-emerald-500/20">
+        Tạo Mục Tiêu Ngay
+      </button>
+    </div>
+  </div>
+
+  <div id="actionModal" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 id="actionModalTitle" class="text-base font-bold text-slate-100">Giao dịch</h3>
+        <button onclick="closeModal('actionModal')" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <p id="actionGoalName" class="text-xs text-emerald-400 font-semibold bg-emerald-500/10 p-2.5 rounded-xl border border-emerald-500/20"></p>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Số tiền (VNĐ)</label>
+          <input id="inputActionAmount" type="number" placeholder="Nhập số tiền..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 outline-none focus:border-emerald-500 text-slate-100 transition">
+        </div>
+      </div>
+
+      <button id="btnSubmitAction" class="w-full font-bold py-3 rounded-xl transition shadow-lg">Xác Nhận</button>
+    </div>
+  </div>
+
+  <div id="historyModal" class="fixed inset-0 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-5 space-y-4 shadow-2xl max-h-[80vh] flex flex-col">
+      <div class="flex justify-between items-center">
+        <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
+          <i class="fa-solid fa-clock-rotate-left text-emerald-400"></i> Lịch Sử Đóng Góp
+        </h3>
+        <button onclick="closeModal('historyModal')" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+      <div id="historyListContainer" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
+    </div>
+  </div>
+
+  <div id="congratsModal" class="fixed inset-0 bg-black/85 backdrop-blur-lg hidden flex items-center justify-center p-4 z-50">
+    <div class="bg-gradient-to-b from-slate-900 to-emerald-950 border border-emerald-500/40 w-full max-w-sm rounded-3xl p-6 text-center space-y-4 shadow-2xl animate-bounce-short">
+      <div class="w-20 h-20 bg-amber-500/20 text-amber-400 rounded-full flex items-center justify-center text-4xl mx-auto border border-amber-500/40 shadow-inner">
+        <i class="fa-solid fa-trophy"></i>
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-xl font-black text-white">CHÚC MỪNG BẠN! 🎉</h3>
+        <p id="congratsText" class="text-xs text-emerald-300 font-medium">Bạn đã hoàn thành xuất sắc mục tiêu tiết kiệm này!</p>
+      </div>
+      <button onclick="closeModal('congratsModal')" class="w-full bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 font-bold text-slate-950 py-3 rounded-xl transition shadow-lg shadow-emerald-500/30">
+        Tuyệt vời, Tiếp tục phát huy!
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let goals = [];
+    let currentFilter = 'all';
+    let activeGoalId = null;
+    let activeActionType = 'in';
+
+    function loadData() {
+      const saved = localStorage.getItem('savings_master_v2_data');
+      if (saved) goals = JSON.parse(saved);
+      checkReminders();
+      render();
+    }
+
+    function saveData() {
+      localStorage.setItem('savings_master_v2_data', JSON.stringify(goals));
+      render();
+    }
+
+    function formatVND(num) {
+      return num.toLocaleString('vi-VN') + ' ₫';
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function setFilter(type) {
+      currentFilter = type;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-emerald-500', 'text-slate-950', 'font-bold', 'shadow');
+        btn.classList.add('bg-slate-900', 'border', 'border-slate-800', 'text-slate-300');
+      });
+      const activeBtn = document.getElementById(`filter-${type}`);
+      activeBtn.classList.remove('bg-slate-900', 'border', 'border-slate-800', 'text-slate-300');
+      activeBtn.classList.add('bg-emerald-500', 'text-slate-950', 'font-bold', 'shadow');
+      render();
+    }
+
+    function createGoal() {
+      const name = document.getElementById('inputName').value.trim();
+      const target = parseFloat(document.getElementById('inputTarget').value);
+      const months = parseInt(document.getElementById('inputMonths').value);
+      const reminder = document.getElementById('inputReminder').value;
+      const icon = document.getElementById('inputIcon').value;
+
+      if (!name || isNaN(target) || target <= 0 || isNaN(months) || months <= 0) {
+        alert('Vui lòng nhập đầy đủ và chính xác thông tin!');
+        return;
+      }
+
+      goals.push({
+        id: Date.now(),
+        name, target, months, reminder, icon,
+        saved: 0,
+        history: [],
+        lastDepositTime: Date.now(),
+        isDue: false
+      });
+
+      document.getElementById('inputName').value = '';
+      document.getElementById('inputTarget').value = '';
+      document.getElementById('inputMonths').value = '';
+      closeModal('createModal');
+      saveData();
+    }
+
+    // Kiểm tra thời hạn đến hạn nạp tiền dựa trên lịch hẹn
+    function checkReminders() {
+      const now = Date.now();
+      goals.forEach(g => {
+        if (!g.lastDepositTime) g.lastDepositTime = now;
+        const diffTime = now - g.lastDepositTime;
+        let intervalLimit = 7 * 24 * 60 * 60 * 1000; // Mặc định hàng tuần (7 ngày)
+        
+        if (g.reminder === 'daily') intervalLimit = 24 * 60 * 60 * 1000;
+        else if (g.reminder === 'monthly') intervalLimit = 30 * 24 * 60 * 60 * 1000;
+
+        // Nếu qua thời gian hẹn mà chưa nạp hoặc chưa đạt 100% thì báo đến hạn
+        if (diffTime >= intervalLimit && g.saved < g.target) {
+          g.isDue = true;
+        } else {
+          g.isDue = false;
+        }
+      });
+    }
+
+    function openAction(id, type) {
+      activeGoalId = id;
+      activeActionType = type;
+      const goal = goals.find(g => g.id === id);
+      if (!goal) return;
+
+      const title = type === 'in' ? 'Nạp Tiền Tiết Kiệm' : 'Rút Bớt Tiền';
+      document.getElementById('actionModalTitle').innerText = title;
+      document.getElementById('actionGoalName').innerText = `🎯 Mục tiêu: ${goal.name}`;
+      
+      const btn = document.getElementById('btnSubmitAction');
+      btn.innerText = type === 'in' ? 'Xác Nhận Nạp' : 'Xác Nhận Rút';
+      btn.className = type === 'in' 
+        ? "w-full bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 font-bold text-slate-950 py-3 rounded-xl transition shadow-lg shadow-emerald-500/20"
+        : "w-full bg-rose-500 hover:bg-rose-400 active:bg-rose-600 font-bold text-white py-3 rounded-xl transition shadow-lg shadow-rose-500/20";
+
+      document.getElementById('inputActionAmount').value = '';
+      openModal('actionModal');
+    }
+
+    document.getElementById('btnSubmitAction').onclick = () => {
+      const amount = parseFloat(document.getElementById('inputActionAmount').value);
+      if (isNaN(amount) || amount <= 0) {
+        alert('Vui lòng nhập số tiền hợp lệ!');
+        return;
+      }
+
+      const goal = goals.find(g => g.id === activeGoalId);
+      if (!goal) return;
+
+      if (activeActionType === 'out' && amount > goal.saved) {
+        alert('Số tiền rút không được vượt quá số tiền đã tích lũy!');
+        return;
+      }
+
+      const wasCompleted = goal.saved >= goal.target;
+      const dateStr = new Date().toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      
+      if (!goal.history) goal.history = [];
+
+      if (activeActionType === 'in') {
+        goal.saved += amount;
+        goal.history.push({ type: 'in', amount, date: dateStr });
+        goal.lastDepositTime = Date.now(); // Cập nhật lại thời gian vừa nạp
+        goal.isDue = false; // Đã nạp thì tắt thông báo đến hạn
+      } else {
+        goal.saved -= amount;
+        goal.history.push({ type: 'out', amount, date: dateStr });
+      }
+
+      closeModal('actionModal');
+      saveData();
+
+      // Kiểm tra nếu vừa mới chạm mốc hoàn thành thì kích hoạt hiệu ứng pháo hoa
+      const isNowCompleted = goal.saved >= goal.target;
+      if (!wasCompleted && isNowCompleted) {
+        triggerFireworks(goal.name);
+      }
+    };
+
+    // Kích hoạt hiệu ứng pháo hoa Confetti và bật Modal Chúc mừng
+    function triggerFireworks(goalName) {
+      document.getElementById('congratsText').innerText = `Bạn đã hoàn thành xuất sắc mục tiêu "${goalName}"!`;
+      openModal('congratsModal');
+
+      // Chạy hiệu ứng pháo hoa đa điểm
+      const duration = 2.5 * 1000;
+      const animationEnd = Date.now() + duration;
+      const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 };
+
+      function randomInRange(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      const interval = setInterval(function() {
+        const timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) {
+          return clearInterval(interval);
+        }
+        const particleCount = 50 * (timeLeft / duration);
+        confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+        confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+      }, 250);
+    }
+
+    function viewHistory(id) {
+      const goal = goals.find(g => g.id === id);
+      if (!goal) return;
+
+      const container = document.getElementById('historyListContainer');
+      if (!goal.history || goal.history.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">Chưa có giao dịch nào được ghi nhận.</p>`;
+      } else {
+        container.innerHTML = goal.history.slice().reverse().map((h) => `
+          <div class="flex justify-between items-center bg-slate-950 p-3 rounded-xl border border-slate-800/80 text-xs shadow-sm">
+            <div>
+              <span class="font-bold ${h.type === 'in' ? 'text-emerald-400' : 'text-rose-400'} text-sm">
+                ${h.type === 'in' ? '+' : '-'}${formatVND(h.amount)}
+              </span>
+              <span class="text-slate-500 block text-[10px] mt-0.5">${h.date}</span>
+            </div>
+            <span class="text-[10px] px-2.5 py-1 rounded-lg font-medium ${h.type === 'in' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose
